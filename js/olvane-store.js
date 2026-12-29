@@ -2,6 +2,39 @@
    OLVANE — Shared Storefront Controller (Bag, Wishlist, Search, Modals, Nav)
    ========================================================================== */
 (function () {
+  /* Tap-vs-scroll guard: agar pointer 10px se zyada hila (scroll/drag)
+     to uske turant baad fire hone wala click card/modal NA khole.
+     Asli tap (bina hile) pehle ki tarah kaam karta hai. */
+  if (!window.__olvaneTapGuard) {
+    window.__olvaneTapGuard = true;
+    window.__olvaneSuppressClickUntil = 0;
+    let _tapId = null, _tapX = 0, _tapY = 0, _tapMoved = 0;
+    document.addEventListener('pointerdown', (e) => {
+      _tapId = e.pointerId; _tapX = e.clientX; _tapY = e.clientY; _tapMoved = 0;
+    }, true);
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== _tapId) return;
+      _tapMoved = Math.max(_tapMoved, Math.hypot(e.clientX - _tapX, e.clientY - _tapY));
+    }, true);
+    const _tapEnd = (e) => {
+      if (e.pointerId !== _tapId) return;
+      const moved = Math.max(_tapMoved, Math.hypot(e.clientX - _tapX, e.clientY - _tapY));
+      // pointercancel = browser ne scroll le liya; ye tap kabhi nahi hai
+      if (moved > 10 || e.type === 'pointercancel') {
+        window.__olvaneSuppressClickUntil = performance.now() + 400;
+      }
+      _tapId = null; _tapMoved = 0;
+    };
+    document.addEventListener('pointerup', _tapEnd, true);
+    document.addEventListener('pointercancel', _tapEnd, true);
+    document.addEventListener('click', (e) => {
+      if (performance.now() >= window.__olvaneSuppressClickUntil) return;
+      // Modal/drawer ke andar ke buttons (360 angle, close, add) roke nahi jayenge
+      if (e.target.closest && e.target.closest('.garment-modal, .garment-modal-backdrop, .drawer, .drawer-backdrop')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
   const BAG_KEY = 'olvane_bag_v2';
   const LEGACY_BAG_KEY = 'olvane_bag_v1';
   const SAVED_KEY = 'olvane_saved_v1';
@@ -1016,6 +1049,7 @@
 
     // Global product card delegation
     document.addEventListener('click', (e) => {
+      if (performance.now() < (window.__olvaneSuppressClickUntil || 0)) return;
       const addBtn = e.target.closest('[data-store-add]');
       if (addBtn) { addToBag(addBtn.dataset.storeAdd, 1); return; }
       const favBtn = e.target.closest('[data-fav]');

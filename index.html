@@ -2630,7 +2630,8 @@
     }
 
     railEl.addEventListener('click', (e) => {
-      if (railEl.dataset.justDragged && performance.now() - Number(railEl.dataset.justDragged) < 180) return;
+      if (performance.now() < (window.__olvaneSuppressClickUntil || 0)) return;
+      if (railEl.dataset.justDragged && performance.now() - Number(railEl.dataset.justDragged) < 450) return;
       const favBtn = e.target.closest('[data-fav]');
       if (favBtn) {
         toggleSave(favBtn.dataset.fav);
@@ -2667,6 +2668,7 @@
     let dragStartX = 0;
     let dragStartTarget = 0;
     let dragMoved = 0;
+    let dragMovedTotal = 0;
     let wheelSnapTimer = null;
 
     let ringVisible = false;
@@ -2972,6 +2974,7 @@
       dragVel = 0;
       dragStartTarget = target;
       dragMoved = 0;
+      dragMovedTotal = 0;
       if (el === stageEl && runwayOrbit.active) {
         dragLockedHoriz = true;
         runwayOrbit.autoSpin = false;
@@ -3024,10 +3027,14 @@
         }
         const dx = e.clientX - dragStartX;
         const dy = e.clientY - dragStartY;
+        dragMovedTotal = Math.max(dragMovedTotal, Math.hypot(dx, dy));
 
         if (!dragLockedHoriz) {
           if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
-            // Vertical scroll intent: release so page scrolls naturally
+            // Vertical scroll intent: release so page scrolls naturally.
+            // Ye scroll hai, tap nahi — baad wala click card na khole.
+            window.__olvaneSuppressClickUntil = performance.now() + 400;
+            dragHitModelIdx = null;
             dragging = false;
             dragSource = null;
             pointerId = null;
@@ -3074,8 +3081,20 @@
       }
       if (el === stageEl && runwayOrbit.active) { ensureLoop(); return; }
 
+      // pointercancel matlab browser ne scroll le liya tha — ye tap nahi hai,
+      // is par character card kabhi mat kholo. Vertical movement bhi gino.
+      const endMovedTotal = Math.max(dragMovedTotal, Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY));
+      if (e.type === 'pointercancel' || endMovedTotal > 10) {
+        window.__olvaneSuppressClickUntil = performance.now() + 400;
+        if (el) el.dataset.justDragged = String(performance.now());
+        dragHitModelIdx = null;
+        target = Math.round(target);
+        ensureLoop();
+        return;
+      }
+
       if (dragMoved >= 8) {
-        if (el === railEl) railEl.dataset.justDragged = String(performance.now());
+        if (el) el.dataset.justDragged = String(performance.now());
         // Gentle flick projection (max ±0.55 look) so swiping feels responsive without overshooting
         const flick = Math.max(-0.55, Math.min(0.55, dragVel * 0.14));
         target = Math.round(target + flick);
@@ -3754,7 +3773,8 @@
 
     rackGridEl.addEventListener('click', (e) => {
       const vp = document.getElementById('rackViewport');
-      if (vp && vp.dataset.justDragged && performance.now() - Number(vp.dataset.justDragged) < 180) return;
+      if (performance.now() < (window.__olvaneSuppressClickUntil || 0)) return;
+      if (vp && vp.dataset.justDragged && performance.now() - Number(vp.dataset.justDragged) < 450) return;
       const flipBtn = e.target.closest('[data-rack-flip]');
       if (flipBtn) {
         const id = flipBtn.dataset.rackFlip;
@@ -3929,7 +3949,9 @@
       let lastX = 0;
       let lastMoveT = 0;
       let startX = 0;
+      let startY = 0;
       let moved = 0;
+      let movedTotal = 0;
       let lastT = performance.now();
 
       window.__glideRailTo = function(idx) {
@@ -3946,10 +3968,12 @@
         snapTargetX = null;
         pId = e.pointerId;
         startX = e.clientX;
+        startY = e.clientY;
         lastX = e.clientX;
         lastOrbY = e.clientY;
         lastMoveT = performance.now();
         moved = 0;
+        movedTotal = 0;
         vx = 0;
         vp.classList.add('grabbing');
         vp.setPointerCapture(e.pointerId);
@@ -3971,6 +3995,7 @@
         lastOrbY = e.clientY;
         lastMoveT = now;
         moved = Math.max(moved, Math.abs(e.clientX - startX) + (railOrbit.active ? Math.abs(dy) : 0));
+        movedTotal = Math.max(movedTotal, Math.hypot(e.clientX - startX, e.clientY - startY));
 
         if (railOrbit.active) {
           if (e.shiftKey) {
@@ -4008,7 +4033,10 @@
         vp.classList.remove('grabbing');
         if (vp.hasPointerCapture(e.pointerId)) vp.releasePointerCapture(e.pointerId);
 
-        if (moved >= 8) {
+        if (e.type === 'pointercancel' || movedTotal > 10) {
+          window.__olvaneSuppressClickUntil = performance.now() + 400;
+        }
+        if (moved >= 8 || movedTotal > 10 || e.type === 'pointercancel') {
           vp.dataset.justDragged = String(performance.now());
           // If pointer paused briefly before release, snap gently right away
           if (performance.now() - lastMoveT > 90 || Math.abs(vx) < 0.8) {
