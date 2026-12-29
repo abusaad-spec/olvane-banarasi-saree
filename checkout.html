@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout &amp; Atelier Reservation — OLVANE</title>
+  <meta name="description" content="Review your OLVANE Banarasi shopping bag, quantities, and customer details." />
+  <link rel="canonical" href="/checkout.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/olvane-luxury.css" />
+</head>
+<body>
+  <div id="olvaneChromeTop"></div>
+
+  <main>
+    <section class="lux-section cream" style="border-bottom:1px solid var(--line);">
+      <div class="lux-container">
+        <p class="lux-eyebrow">OLVANE Atelier Checkout</p>
+        <h1 class="lux-heading">Shopping Bag &amp; <em>Order Summary</em></h1>
+      </div>
+    </section>
+
+    <section class="lux-section">
+      <div class="lux-container" id="checkoutRoot"></div>
+    </section>
+  </main>
+
+  <div id="olvaneChromeFooter"></div>
+
+  <script src="js/olvane-assets.js"></script>
+  <script src="js/olvane-data.js"></script>
+  <script src="js/olvane-store.js"></script>
+  <script>
+    (function () {
+      OLVANE_STORE.renderSharedChrome('collection');
+      const root = document.getElementById('checkoutRoot');
+      let confirmedRef = null;
+
+      function render() {
+        const bag = OLVANE_STORE.state.bag;
+        if (confirmedRef) {
+          root.innerHTML = `
+            <div class="lux-panel" style="max-width:720px;margin:0 auto;">
+              <p class="lux-eyebrow">Provisional Reservation Logged Locally</p>
+              <h2 class="lux-heading" style="font-size:36px;">Atelier Request <em>#${confirmedRef.refId}</em></h2>
+              <p class="lux-lead">Thank you, ${confirmedRef.name}. Your selected Banarasi weaves have been recorded in this browser preview.</p>
+              <div class="lux-notice" style="margin:20px 0;">
+                <strong>Payment &amp; Backend Setup Required:</strong> No payment was processed and no money was charged. Live order submission, inventory locking, and online payment capture require connecting authorized payment gateway credentials and an order backend service.
+              </div>
+              <div style="border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;line-height:1.8;">
+                <div><strong>Contact:</strong> ${confirmedRef.email} · ${confirmedRef.phone}</div>
+                <div><strong>Destination:</strong> ${confirmedRef.address}, ${confirmedRef.city}, ${confirmedRef.state} ${confirmedRef.pin}</div>
+                <div style="margin-top:10px;"><strong>Items (${confirmedRef.count}):</strong></div>
+                <ul style="margin:6px 0 0 18px;padding:0;">
+                  ${confirmedRef.items.map(i => `<li>${i.name} × ${i.qty} — ${OLVANE_STORE.fmtINR(i.price * i.qty)}</li>`).join('')}
+                </ul>
+                <div style="margin-top:12px;font-size:16px;font-weight:500;color:var(--burgundy);">Provisional Total: ${OLVANE_STORE.fmtINR(confirmedRef.total)}</div>
+              </div>
+              <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="collection.html" class="lux-btn primary">Continue Browsing</a>
+                <a href="index.html" class="lux-btn">Return Home</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (!bag.length) {
+          root.innerHTML = `
+            <div class="lux-panel" style="max-width:640px;margin:0 auto;text-align:center;">
+              <h2 class="lux-heading" style="font-size:32px;">Your shopping bag is empty.</h2>
+              <p class="lux-lead" style="margin:12px auto 22px;">Select a handwoven Banarasi saree or runway piece from the catalogue to review it here.</p>
+              <a href="collection.html" class="lux-btn primary">Explore Banarasi Collection</a>
+            </div>
+          `;
+          return;
+        }
+
+        const total = OLVANE_STORE.subtotal();
+        root.innerHTML = `
+          <div class="lux-checkout-grid">
+            <form class="lux-panel" id="checkoutForm">
+              <p class="lux-eyebrow">01 · Client &amp; Shipping Details</p>
+              <h2 class="lux-heading" style="font-size:28px;margin-bottom:20px;">Delivery <em>Information</em></h2>
+              <div class="lux-notice" style="margin-bottom:20px;">
+                <strong>Checkout Environment Notice:</strong> Cart state, subtotal calculation, and form validation are active. Live online payment gateway (e.g., Razorpay/Stripe) and backend order dispatch still require authorized merchant credentials before processing real payments.
+              </div>
+              <div class="lux-form-grid">
+                <div class="lux-field">
+                  <label for="coName">Full Name *</label>
+                  <input id="coName" name="name" required placeholder="Recipient full name" />
+                </div>
+                <div class="lux-field">
+                  <label for="coEmail">Email Address *</label>
+                  <input id="coEmail" name="email" type="email" required value="${OLVANE_STORE.state.userEmail || ''}" placeholder="you@example.com" />
+                </div>
+              </div>
+              <div class="lux-form-grid">
+                <div class="lux-field">
+                  <label for="coPhone">Phone Number *</label>
+                  <input id="coPhone" name="phone" type="tel" required placeholder="Contact number" />
+                </div>
+                <div class="lux-field">
+                  <label for="coPin">Postal PIN Code *</label>
+                  <input id="coPin" name="pin" required placeholder="6-digit PIN" />
+                </div>
+              </div>
+              <div class="lux-field">
+                <label for="coAddress">Street Address *</label>
+                <input id="coAddress" name="address" required placeholder="House / Flat, Street, Landmark" />
+              </div>
+              <div class="lux-form-grid">
+                <div class="lux-field">
+                  <label for="coCity">City *</label>
+                  <input id="coCity" name="city" required placeholder="City" />
+                </div>
+                <div class="lux-field">
+                  <label for="coState">State *</label>
+                  <input id="coState" name="state" required placeholder="State" />
+                </div>
+              </div>
+              <div class="lux-field">
+                <label for="coNote">Atelier Notes (Optional)</label>
+                <textarea id="coNote" name="note" rows="2" placeholder="Bridal date or draping preferences"></textarea>
+              </div>
+              <button type="submit" class="lux-btn primary" style="width:100%;margin-top:8px;">Create Provisional Atelier Request</button>
+            </form>
+
+            <aside class="lux-panel">
+              <p class="lux-eyebrow">02 · Order Summary</p>
+              <h2 class="lux-heading" style="font-size:28px;margin-bottom:14px;">Selected <em>Weaves</em></h2>
+              <div>
+                ${bag.map((item, idx) => `
+                  <div class="drawer-item">
+                    <div style="flex:1;">
+                      <a href="${OLVANE_STORE.productHref(item.id)}" class="drawer-item-title">${item.name}</a>
+                      <div class="drawer-item-sub">${OLVANE_STORE.fmtINR(item.price)} each</div>
+                      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                        <div class="qty-box">
+                          <button type="button" data-co-dec="${idx}" aria-label="Decrease quantity">−</button>
+                          <span>${item.qty}</span>
+                          <button type="button" data-co-inc="${idx}" aria-label="Increase quantity">+</button>
+                        </div>
+                        <button type="button" class="drawer-btn" data-co-rem="${idx}">Remove</button>
+                      </div>
+                    </div>
+                    <div style="font-size:13.5px;font-weight:500;">${OLVANE_STORE.fmtINR(item.price * item.qty)}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="padding-top:16px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                <div style="display:flex;justify-content:space-between;color:var(--muted);">
+                  <span>Insured Shipping (India)</span>
+                  <span>Complimentary</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:500;padding-top:10px;border-top:1px solid var(--line);color:var(--burgundy);">
+                  <span>Subtotal</span>
+                  <span>${OLVANE_STORE.fmtINR(total)}</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-co-inc]').forEach(b => b.addEventListener('click', () => OLVANE_STORE.setQty(Number(b.dataset.coInc), 1)));
+        root.querySelectorAll('[data-co-dec]').forEach(b => b.addEventListener('click', () => OLVANE_STORE.setQty(Number(b.dataset.coDec), -1)));
+        root.querySelectorAll('[data-co-rem]').forEach(b => b.addEventListener('click', () => OLVANE_STORE.removeFromBag(Number(b.dataset.coRem))));
+
+        document.getElementById('checkoutForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          confirmedRef = {
+            refId: 'OLV-' + Math.floor(100000 + Math.random() * 900000),
+            name: fd.get('name'),
+            email: fd.get('email'),
+            phone: fd.get('phone'),
+            pin: fd.get('pin'),
+            address: fd.get('address'),
+            city: fd.get('city'),
+            state: fd.get('state'),
+            items: OLVANE_STORE.state.bag.map(x => ({ ...x })),
+            count: OLVANE_STORE.totalCount(),
+            total: OLVANE_STORE.subtotal()
+          };
+          OLVANE_STORE.clearBag();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      window.__olvaneOnStoreChange = render;
+      render();
+    })();
+  </script>
+</body>
+</html>

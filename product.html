@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banarasi Saree Details — OLVANE</title>
+  <meta name="description" content="Inspect craftsmanship details, weave notes, and pricing for this handwoven OLVANE Banarasi piece." />
+  <meta property="og:title" content="Banarasi Saree Details — OLVANE" />
+  <meta property="og:type" content="product" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/olvane-luxury.css" />
+</head>
+<body>
+  <div id="olvaneChromeTop"></div>
+
+  <main>
+    <section class="lux-section" style="padding-top: 34px;">
+      <div class="lux-container">
+        <nav aria-label="Breadcrumb" style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <a href="collection.html">Collection</a>
+          <span>/</span>
+          <span id="pdpBreadcrumb" style="color:var(--burgundy);">Piece</span>
+        </nav>
+
+        <div class="lux-pdp" id="pdpRoot"></div>
+      </div>
+    </section>
+
+    <section class="lux-section cream">
+      <div class="lux-container">
+        <div class="lux-sec-head">
+          <div>
+            <p class="lux-eyebrow">Curated Pairings</p>
+            <h2 class="lux-heading" style="font-size:36px;">Related <em>Banarasi Weaves</em></h2>
+          </div>
+          <a href="collection.html" class="lux-btn">View All 16 Pieces</a>
+        </div>
+        <div class="lux-grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="olvaneChromeFooter"></div>
+
+  <script src="js/olvane-assets.js"></script>
+  <script src="js/olvane-data.js"></script>
+  <script src="js/olvane-store.js"></script>
+  <script>
+    (function () {
+      OLVANE_STORE.renderSharedChrome('collection');
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'crimson-katan';
+      const product = OLVANE_DATA.findProduct(id);
+
+      document.title = `${product.name} — OLVANE`;
+      document.getElementById('pdpBreadcrumb').textContent = product.name;
+
+      // Update JSON-LD Product schema strictly with verified fields
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.description,
+        brand: { '@type': 'Brand', name: 'OLVANE' },
+        category: product.weave,
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'INR',
+          price: String(product.price)
+        }
+      });
+      document.head.appendChild(ld);
+
+      const views = [];
+      if (product.front) views.push({ label: 'Front', type: 'img', src: product.front });
+      if (product.back) views.push({ label: 'Back', type: 'img', src: product.back });
+      if (product.side) views.push({ label: 'Drape', type: 'img', src: product.side });
+      if (!views.length && product.sheetBox) {
+        views.push({ label: 'Studio', type: 'svg', box: product.sheetBox });
+      }
+      if (product.modelBox) {
+        views.push({ label: 'Runway Look', type: 'model', box: product.modelBox });
+      }
+
+      let activeViewIdx = 0;
+      const root = document.getElementById('pdpRoot');
+
+      function renderViewContent(v) {
+        if (!v) return '';
+        if (v.type === 'img') return `<img src="${v.src}" alt="${product.name} — ${v.label}" />`;
+        const sheet = v.type === 'model' ? OLVANE_DATA.SHEETS.models : OLVANE_DATA.SHEETS.pieces;
+        return `<svg viewBox="0 0 ${v.box.w} ${v.box.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${product.name} ${v.label}"><svg x="0" y="0" width="${v.box.w}" height="${v.box.h}" viewBox="${v.box.x} ${v.box.y} ${v.box.w} ${v.box.h}"><image href="${sheet.src}" width="${sheet.w}" height="${sheet.h}" /></svg></svg>`;
+      }
+
+      function paintPdp() {
+        const saved = OLVANE_STORE.isSaved(product.id);
+        root.innerHTML = `
+          <div class="lux-pdp-gallery">
+            <div class="lux-pdp-thumbs">
+              ${views.map((v, i) => `
+                <button type="button" class="lux-pdp-thumb ${i === activeViewIdx ? 'active' : ''}" data-pdp-view="${i}" aria-label="Show ${v.label} view">
+                  ${renderViewContent(v)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="lux-pdp-main">${renderViewContent(views[activeViewIdx])}</div>
+          </div>
+
+          <div class="lux-pdp-meta">
+            <p class="lux-eyebrow">${product.kick}</p>
+            <h1 class="lux-heading" style="font-size:clamp(32px, 3.6vw, 46px);">${product.name}</h1>
+            <div style="font-size:20px;font-weight:500;color:var(--burgundy);margin-top:12px;">${OLVANE_STORE.fmtINR(product.price)}</div>
+            <p style="font-size:14.5px;line-height:1.75;color:var(--muted);margin-top:16px;">${product.description}</p>
+
+            <div style="margin-top:18px;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--charcoal);">
+              <span style="width:14px;height:14px;border-radius:50%;background:${product.color};border:1px solid var(--line);display:inline-block;"></span>
+              <span>Edition Colour · Single Curated Loom Specification</span>
+            </div>
+
+            <ul class="lux-specs-list">
+              ${(product.details || []).map(d => `<li>· ${d}</li>`).join('')}
+              <li>· Handloom Care: Dry clean only; store folded in unbleached muslin</li>
+            </ul>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="lux-btn primary" style="flex:1;min-width:170px;" id="pdpAddBtn">Add to Bag</button>
+              <button type="button" class="lux-btn gold" style="flex:1;min-width:160px;" id="pdpBuyBtn">Buy Now</button>
+              <button type="button" class="lux-btn" data-fav="${product.id}" aria-pressed="${saved}" id="pdpWishBtn">${saved ? 'Saved in Wishlist' : 'Save to Wishlist'}</button>
+            </div>
+
+            <div class="lux-notice" style="margin-top:20px;">
+              Complimentary insured shipping across India. Online payment settlement and live inventory reservation require merchant backend configuration at <a href="checkout.html" style="text-decoration:underline;color:var(--burgundy);">Checkout</a>.
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-pdp-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeViewIdx = Number(btn.dataset.pdpView);
+            paintPdp();
+          });
+        });
+
+        document.getElementById('pdpAddBtn')?.addEventListener('click', () => {
+          OLVANE_STORE.addToBag(product.id, 1);
+        });
+
+        document.getElementById('pdpBuyBtn')?.addEventListener('click', () => {
+          OLVANE_STORE.addToBag(product.id, 1);
+          window.location.href = 'checkout.html';
+        });
+      }
+
+      paintPdp();
+
+      window.__olvaneOnStoreChange = function () {
+        const wBtn = document.getElementById('pdpWishBtn');
+        if (wBtn) {
+          const on = OLVANE_STORE.isSaved(product.id);
+          wBtn.textContent = on ? 'Saved in Wishlist' : 'Save to Wishlist';
+          wBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      };
+
+      const all = OLVANE_DATA.getCatalogue().filter(x => x.id !== product.id);
+      const sameWeave = all.filter(x => x.weave === product.weave);
+      const related = [...sameWeave, ...all.filter(x => x.weave !== product.weave)].slice(0, 4);
+      document.getElementById('relatedGrid').innerHTML = related.map(OLVANE_STORE.renderProductCard).join('');
+      OLVANE_STORE.initScrollPolish();
+      OLVANE_STORE.syncUI();
+    })();
+  </script>
+</body>
+</html>

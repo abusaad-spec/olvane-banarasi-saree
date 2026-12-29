@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banarasi Saree Catalogue — OLVANE</title>
+  <meta name="description" content="Explore OLVANE's complete archive of handwoven Banarasi Katan silk, Jangla, Tissue Silk, Kora Organza, and Meenakari sarees crafted in Varanasi." />
+  <meta property="og:title" content="Banarasi Saree Catalogue — OLVANE" />
+  <meta property="og:description" content="Handwoven Banarasi silk sarees, blouses, shawls, and heirloom drapes from Varanasi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/editorial/atelier-showroom-duo.webp" />
+  <link rel="canonical" href="/collection.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/olvane-luxury.css" />
+</head>
+<body>
+  <div id="olvaneChromeTop"></div>
+
+  <main>
+    <section class="lux-section cream" style="padding-bottom: 42px; border-bottom: 1px solid var(--line);">
+      <div class="lux-container">
+        <p class="lux-eyebrow">Varanasi Handloom Archive</p>
+        <h1 class="lux-heading">The Banarasi <em>Collection</em></h1>
+        <p class="lux-lead">Sixteen curated handwoven pieces—ten signature Banarasi sarees across Katan silk, Jangla, Tissue silk, Kora organza, and Meenakari, paired with tailored runway blouses, dupattas, potlis, and shawls.</p>
+      </div>
+    </section>
+
+    <section class="lux-section">
+      <div class="lux-container">
+        <div class="lux-toolbar">
+          <div class="lux-chips" id="weaveChips" role="tablist" aria-label="Filter by weave"></div>
+          <div class="lux-controls-right">
+            <label for="catSearch" class="sr-only">Search sarees</label>
+            <input type="search" id="catSearch" class="lux-input" placeholder="Search weave or saree..." />
+            <label for="catSort" class="sr-only">Sort sarees</label>
+            <select id="catSort" class="lux-select">
+              <option value="curated">Sort: Curated Order</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);">
+          <span id="catCount">Showing 16 pieces</span>
+          <a href="index.html#railView" style="color:var(--burgundy);border-bottom:1px solid var(--gold);">Open Interactive Saree Rail →</a>
+        </div>
+
+        <div class="lux-grid" id="catalogueGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="olvaneChromeFooter"></div>
+
+  <script src="js/olvane-assets.js"></script>
+  <script src="js/olvane-data.js"></script>
+  <script src="js/olvane-store.js"></script>
+  <script>
+    (function () {
+      OLVANE_STORE.renderSharedChrome('collection');
+
+      const params = new URLSearchParams(window.location.search);
+      const weaves = ['All', 'Katan Silk', 'Jangla & Brocade', 'Tissue Silk', 'Kora Organza', 'Meenakari', 'Blouses & Accents'];
+      let activeWeave = weaves.includes(params.get('weave')) ? params.get('weave') : 'All';
+      let searchTerm = params.get('q') || '';
+      let sortMode = 'curated';
+
+      const chipsEl = document.getElementById('weaveChips');
+      const searchEl = document.getElementById('catSearch');
+      const sortEl = document.getElementById('catSort');
+      const gridEl = document.getElementById('catalogueGrid');
+      const countEl = document.getElementById('catCount');
+
+      searchEl.value = searchTerm;
+
+      function renderChips() {
+        chipsEl.innerHTML = weaves.map(w => `
+          <button type="button" class="lux-chip ${w === activeWeave ? 'active' : ''}" data-weave="${w}">${w}</button>
+        `).join('');
+      }
+
+      function renderGrid() {
+        const all = OLVANE_DATA.getCatalogue();
+        const term = searchTerm.trim().toLowerCase();
+        let filtered = all.filter(item => {
+          const matchWeave = activeWeave === 'All' || item.weave === activeWeave;
+          const matchTerm = !term || item.name.toLowerCase().includes(term) || item.weave.toLowerCase().includes(term) || item.description.toLowerCase().includes(term);
+          return matchWeave && matchTerm;
+        });
+
+        if (sortMode === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+        else if (sortMode === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+        else if (sortMode === 'name-asc') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+        countEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`;
+        if (!filtered.length) {
+          gridEl.innerHTML = `<div style="grid-column:1/-1;padding:48px;text-align:center;border:1px solid var(--line);background:var(--cream);">
+            <p class="lux-heading" style="font-size:28px;">No Banarasi weaves match your filter.</p>
+            <button type="button" class="lux-btn" style="margin-top:18px;" id="resetFilterBtn">Reset Filters</button>
+          </div>`;
+          document.getElementById('resetFilterBtn')?.addEventListener('click', () => {
+            activeWeave = 'All';
+            searchTerm = '';
+            searchEl.value = '';
+            renderChips();
+            renderGrid();
+          });
+          return;
+        }
+        gridEl.innerHTML = filtered.map(OLVANE_STORE.renderProductCard).join('');
+        OLVANE_STORE.initScrollPolish();
+        OLVANE_STORE.syncUI();
+      }
+
+      chipsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-weave]');
+        if (!btn) return;
+        activeWeave = btn.dataset.weave;
+        const url = new URL(window.location.href);
+        if (activeWeave === 'All') url.searchParams.delete('weave');
+        else url.searchParams.set('weave', activeWeave);
+        window.history.replaceState({}, '', url);
+        renderChips();
+        renderGrid();
+      });
+
+      searchEl.addEventListener('input', () => {
+        searchTerm = searchEl.value;
+        renderGrid();
+      });
+
+      sortEl.addEventListener('change', () => {
+        sortMode = sortEl.value;
+        renderGrid();
+      });
+
+      renderChips();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>

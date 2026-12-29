@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact OLVANE Atelier — Varanasi</title>
+  <meta name="description" content="Connect with OLVANE Atelier in Varanasi for weave inquiries, trousseau scheduling, and saree care guidance." />
+  <link rel="canonical" href="/contact.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/olvane-luxury.css" />
+</head>
+<body>
+  <div id="olvaneChromeTop"></div>
+
+  <main>
+    <section class="lux-section cream" style="border-bottom:1px solid var(--line);">
+      <div class="lux-container">
+        <p class="lux-eyebrow">Atelier Concierge</p>
+        <h1 class="lux-heading">Contact <em>OLVANE</em></h1>
+        <p class="lux-lead">Inquire regarding Katan silk, Kora organza, Tissue silk weaves, or private bridal curation from our Varanasi handloom studio.</p>
+      </div>
+    </section>
+
+    <section class="lux-section">
+      <div class="lux-container lux-checkout-grid">
+        <form class="lux-panel" id="contactForm">
+          <h2 class="lux-heading" style="font-size:30px;margin-bottom:16px;">Send an <em>Inquiry</em></h2>
+          <div class="lux-notice" style="margin-bottom:18px;">
+            Form validation is active. Connecting an email/CRM backend endpoint is required to transmit inquiries automatically to your team.
+          </div>
+          <div class="lux-form-grid">
+            <div class="lux-field">
+              <label for="cName">Your Name *</label>
+              <input id="cName" required placeholder="Full name" />
+            </div>
+            <div class="lux-field">
+              <label for="cEmail">Email Address *</label>
+              <input id="cEmail" type="email" required placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="lux-field">
+            <label for="cSubject">Saree / Inquiry Subject *</label>
+            <input id="cSubject" required placeholder="e.g. Ivory Gold Tissue Banarasi Saree" />
+          </div>
+          <div class="lux-field">
+            <label for="cMsg">Message *</label>
+            <textarea id="cMsg" rows="4" required placeholder="Share your weave question or ceremony dates"></textarea>
+          </div>
+          <button type="submit" class="lux-btn primary">Prepare Inquiry Note</button>
+          <div id="contactStatus" style="margin-top:14px;font-size:13px;color:var(--burgundy);"></div>
+        </form>
+
+        <aside class="lux-panel">
+          <p class="lux-eyebrow">Verified Brand Details</p>
+          <h2 class="lux-heading" style="font-size:28px;">Varanasi <em>Atelier</em></h2>
+          <ul class="lux-specs-list">
+            <li><strong>Region:</strong> Varanasi, Uttar Pradesh, India</li>
+            <li><strong>Craft:</strong> Pure Mulberry Katan Silk, Kora Organza &amp; Antique Tested Zari</li>
+            <li><strong>Certification:</strong> GI-Certified Varanasi Handloom</li>
+          </ul>
+          <p style="font-size:13px;line-height:1.7;color:var(--muted);">
+            <strong>Direct Channels Setup:</strong> Verified WhatsApp concierge number, full street showroom address, and official social media handles have not yet been supplied in project data and are intentionally omitted to avoid unverified contact listings.
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="olvaneChromeFooter"></div>
+
+  <script src="js/olvane-assets.js"></script>
+  <script src="js/olvane-data.js"></script>
+  <script src="js/olvane-store.js"></script>
+  <script>
+    OLVANE_STORE.renderSharedChrome('contact');
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cName').value.trim();
+      const subj = document.getElementById('cSubject').value.trim();
+      document.getElementById('contactStatus').textContent =
+        `Thank you, ${name}. Inquiry ("${subj}") validated locally — connect a backend form endpoint or verified email/WhatsApp handler to dispatch live messages.`;
+      OLVANE_STORE.showToast('Inquiry validated locally');
+    });
+  </script>
+</body>
+</html>

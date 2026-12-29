@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kashi Weaves Journal — OLVANE</title>
+  <meta name="description" content="Editorial essays, weaving studies, styling guides, and heirloom Banarasi silk care notes from the OLVANE Varanasi atelier." />
+  <meta property="og:title" content="Kashi Weaves Journal — OLVANE" />
+  <meta property="og:image" content="assets/editorial/atelier-showroom-duo.webp" />
+  <link rel="canonical" href="/journal.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/olvane-luxury.css" />
+</head>
+<body>
+  <div id="olvaneChromeTop"></div>
+
+  <main>
+    <section class="lux-section cream" style="border-bottom:1px solid var(--line);">
+      <div class="lux-container">
+        <p class="lux-eyebrow">Editorial Studies &amp; Style Notes</p>
+        <h1 class="lux-heading">Kashi Weaves <em>Journal</em></h1>
+        <p class="lux-lead">Field notes on Varanasi pit-loom craft, pure mulberry Katan silk, spun-gold tissue, Meenakari colourwork, and heirloom preservation.</p>
+      </div>
+    </section>
+
+    <section class="lux-section">
+      <div class="lux-container" id="journalArticles" style="display:flex;flex-direction:column;gap:56px;"></div>
+    </section>
+  </main>
+
+  <div id="olvaneChromeFooter"></div>
+
+  <script src="js/olvane-assets.js"></script>
+  <script src="js/olvane-data.js"></script>
+  <script src="js/olvane-store.js"></script>
+  <script>
+    (function () {
+      OLVANE_STORE.renderSharedChrome('journal');
+      const container = document.getElementById('journalArticles');
+      container.innerHTML = OLVANE_DATA.JOURNAL_ARTICLES.map((art, i) => {
+        const prod = OLVANE_DATA.findProduct(art.featuredId);
+        return `
+          <article id="${art.id}" class="lux-split lux-journal-article reveal-up" style="padding-bottom:52px;border-bottom:1px solid var(--line);">
+            <div style="order:${i % 2 === 1 ? 2 : 1};min-width:0;">
+              <p class="lux-eyebrow">${art.tag}</p>
+              <h2 class="lux-heading" style="font-size:clamp(28px, 3.2vw, 40px);">${art.title}</h2>
+              <p class="lux-lead" style="color:var(--charcoal);">${art.dek}</p>
+              ${art.paragraphs.map(p => `<p style="font-size:14px;line-height:1.8;color:var(--muted);margin-top:14px;">${p}</p>`).join('')}
+              ${prod ? `<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <a href="${OLVANE_STORE.productHref(prod.id)}" class="lux-btn primary">Featured: ${prod.name}</a>
+                <span style="font-size:13px;color:var(--muted);">${OLVANE_STORE.fmtINR(prod.price)}</span>
+              </div>` : ''}
+            </div>
+            <div class="lux-journal-media" style="order:${i % 2 === 1 ? 1 : 2};">
+              ${OLVANE_STORE.renderMediaMarkup(prod, 'front')}
+            </div>
+          </article>
+        `;
+      }).join('');
+      OLVANE_STORE.initScrollPolish();
+    })();
+  </script>
+</body>
+</html>
