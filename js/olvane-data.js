@@ -276,9 +276,9 @@
         side: ra.side || null,
         sheetBox: lookPiece ? lookPiece.box : null,
         modelBox: g.lookIdx !== null ? LOOKS[g.lookIdx].model : null,
-        charSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}.webp?v=20261228` : null,
-        charSideSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}-side.webp?v=20261229` : null,
-        charBackSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}-back.webp?v=20261229` : null,
+        charSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}.webp?v=20261229c` : null,
+        charSideSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}-side.webp?v=20261229c` : null,
+        charBackSrc: g.lookIdx !== null ? `assets/editorial/char-0${g.lookIdx + 1}-back.webp?v=20261229c` : null,
         kick: lookPiece ? lookPiece.kick : ('BANARASI RAIL · ' + g.weave.toUpperCase())
       };
     });

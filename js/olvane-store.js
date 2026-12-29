@@ -509,18 +509,28 @@
       };
     }
     const y = wrap360(yawDeg);
-    const face = (center, isMirror) => {
-      const d = wrap180(y - center);
-      if (Math.abs(d) >= 76) return { op: 0, rotY: 0, mirror: isMirror };
-      const op = Math.max(0, Math.cos((d / 76) * (Math.PI / 2)));
-      return { op, rotY: d * 0.56, mirror: isMirror };
-    };
-    return {
-      front: face(0, false),
-      sideR: face(90, false),
-      back:  face(180, false),
-      sideL: face(270, true)
-    };
+    // Nearest face only, full opacity. A short 12-degree crossfade runs
+    // around each midpoint (45/135/225/315) so two faces never sit at
+    // half opacity together and ghost over each other.
+    const centers = [0, 90, 180, 270];
+    const names = ['front', 'sideR', 'back', 'sideL'];
+    const mirrors = [false, false, false, true];
+    const out = {};
+    names.forEach((n, i) => { out[n] = { op: 0, rotY: 0, mirror: mirrors[i] }; });
+    const idx = Math.floor(((y + 45) % 360) / 90) % 4;
+    const d = wrap180(y - centers[idx]);
+    const ad = Math.abs(d);
+    if (ad <= 39) {
+      out[names[idx]] = { op: 1, rotY: d * 0.56, mirror: mirrors[idx] };
+    } else {
+      const nIdx = (idx + (d > 0 ? 1 : 3)) % 4;
+      const nd = wrap180(y - centers[nIdx]);
+      let t = (ad - 39) / 12;              // 0 at 39deg, 0.5 at midpoint
+      t = t * t * (3 - 2 * t);             // smoothstep
+      out[names[idx]] = { op: 1 - t, rotY: d * 0.56, mirror: mirrors[idx] };
+      out[names[nIdx]] = { op: t, rotY: nd * 0.56, mirror: mirrors[nIdx] };
+    }
+    return out;
   }
 
   const CHAR_LOOK_LIST = [
